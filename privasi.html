@@ -81,28 +81,51 @@ a{color:var(--brand)}small,.mute{color:var(--mute)}footer{text-align:center;colo
 
   
 <h2>11. Hubungi kami</h2>
-<p>Untuk pertanyaan privasi atau permintaan hapus data, hubungi kami lewat salah satu cara berikut.</p>
+<p>Pertanyaan soal privasi atau permintaan hapus data? Kirim pesan lewat formulir ini.</p>
 
 <style>
-.kontak{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:15px}
-.kontak th,.kontak td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
-.kontak th{width:34%;color:var(--mute);font-weight:600}
-.kbtn{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 6px}
-.kbtn a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:14px;font-weight:600;text-decoration:none;border:1.5px solid var(--brand);color:var(--brand)}
-.kbtn a.utama{background:var(--brand);color:#fff}
+.kform{width:100%;border-collapse:collapse;margin:0 0 10px}
+.kform th,.kform td{text-align:left;padding:8px 0;vertical-align:top}
+.kform th{width:30%;padding-right:10px;color:var(--mute);font-weight:600;font-size:15px}
+.kform input,.kform textarea{width:100%;font:inherit;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.kform input:focus,.kform textarea:focus{outline:3px solid var(--brand);outline-offset:1px}
+#kb{min-height:46px;padding:0 24px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#kb:disabled{opacity:.6}
+#kr{margin:10px 0 0;font-size:15px}
 </style>
 
-<table class="kontak">
-  <tr><th>Pengelola</th><td>BAYU SUHENDRA</td></tr>
-  <tr><th>Email</th><td><a href="mailto:ISI-EMAIL-KONTAK">ISI-EMAIL-KONTAK</a></td></tr>
-  <tr><th>WhatsApp</th><td><a href="https://wa.me/628XXXXXXXXXX">+62 8XX-XXXX-XXXX</a></td></tr>
-  <tr><th>Waktu respons</th><td>Maksimal 3 hari kerja</td></tr>
-</table>
+<form id="kf">
+  <input type="hidden" name="access_key" value="bf8156f5-2040-4e61-8240-d74ff2817bcb">
+  <input type="hidden" name="subject" value="Pesan dari halaman privasi Kas Rumah">
+  <input type="hidden" name="from_name" value="Kas Rumah">
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+  <table class="kform">
+    <tr><th><label for="kn">Nama</label></th><td><input id="kn" name="name" required autocomplete="name"></td></tr>
+    <tr><th><label for="ke">Email</label></th><td><input id="ke" name="email" type="email" required autocomplete="email"></td></tr>
+    <tr><th><label for="kp">Isi pesan</label></th><td><textarea id="kp" name="message" rows="5" required></textarea></td></tr>
+  </table>
+  <button type="submit" id="kb">Kirim pesan</button>
+  <p id="kr" role="status"></p>
+</form>
 
-<div class="kbtn">
-  <a class="utama" href="https://wa.me/628XXXXXXXXXX?text=Halo%2C%20saya%20pengguna%20Kas%20Rumah.%20Saya%20ingin%20bertanya%20soal%20privasi%20data%20saya.">Kirim pesan WhatsApp</a>
-  <a href="mailto:ISI-EMAIL-KONTAK?subject=Permintaan%20privasi%20Kas%20Rumah&body=Halo%2C%0A%0AEmail%20akun%20saya%3A%20%0APermintaan%3A%20">Kirim email</a>
-</div>
+<script>
+document.getElementById('kf').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var f=e.target,b=document.getElementById('kb'),r=document.getElementById('kr');
+  b.disabled=true;b.textContent='Mengirim…';r.textContent='';
+  try{
+    var res=await fetch('https://api.web3forms.com/submit',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(Object.fromEntries(new FormData(f)))
+    });
+    var j=await res.json();
+    if(j.success){r.textContent='Terima kasih, pesan Anda sudah terkirim.';f.reset();}
+    else{r.textContent='Gagal mengirim. Coba lagi sebentar.';}
+  }catch(err){r.textContent='Tidak ada koneksi internet. Coba lagi.';}
+  b.disabled=false;b.textContent='Kirim pesan';
+});
+</script>
   
 </div></div></main>
 <footer>Kas Rumah · Kebijakan Privasi</footer>
