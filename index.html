@@ -192,6 +192,7 @@ details.more[open]>summary .ic{transform:rotate(180deg)}
 .sp-in b{font:800 30px "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}.sp-in small{font-size:14px;opacity:.85}
 @keyframes sIn{from{opacity:0;transform:translateY(12px) scale(.96)}}@keyframes sOut{to{opacity:0;visibility:hidden}}
 .btn.danger-solid{background:var(--warn);border-color:var(--warn);color:#fff}.btn.danger-solid:disabled{opacity:.45;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){#splash{display:none!important}}
 .ib.big{width:64px;height:64px;border-radius:20px}.ib.big .ic{width:28px;height:28px}.gtop .t{flex:1;display:flex;flex-direction:column;gap:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -1072,6 +1073,7 @@ addEventListener('hashchange',render);
 const ls=lsGet();
 if(ls){S=normalize(ls);fresh=false;setStatus('Tersimpan di perangkat ini')}else{S=makeSample();fresh=true;setStatus('Data contoh — belum ada yang disimpan')}
 render();
+setTimeout(()=>{const s=document.getElementById('splash');s&&s.remove()},1800);
 if(location.hash==='#catat'){history.replaceState(null,'','#ringkasan');txForm()}
 connect();
 }
