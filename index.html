@@ -1072,6 +1072,7 @@ addEventListener('hashchange',render);
 const ls=lsGet();
 if(ls){S=normalize(ls);fresh=false;setStatus('Tersimpan di perangkat ini')}else{S=makeSample();fresh=true;setStatus('Data contoh — belum ada yang disimpan')}
 render();
+if(location.hash==='#catat'){history.replaceState(null,'','#ringkasan');txForm()}
 connect();
 }
 </script>
