@@ -865,7 +865,7 @@ function vLaporan(){
   const top=yl.filter(t=>t.type==='out').sort((a,b)=>b.amount-a.amount).slice(0,10);
   const mem={};yl.filter(t=>t.type==='out'&&t.member).forEach(t=>mem[t.member]=(mem[t.member]||0)+t.amount);
   const years=[...new Set(S.tx.map(t=>+t.date.slice(0,4)).concat([+today().slice(0,4)]))].sort();
-  return `<div class="row"><p class="lead sp">${ti?`Tahun ${repYear}: ${pct(ti-to+tsv,ti)}% pemasukan disisihkan`:`Laporan tahun ${repYear}`}</p><select id="ry" aria-label="Tahun" style="width:auto">${years.map(y=>`<option ${y===repYear?'selected':''}>${y}</option>`).join('')}</select><button class="btn primary" data-act="xlsx">${I('download','sm')}Ekspor Excel</button><button class="btn ghost" data-act="copyYear">Salin tabel</button></div>
+  return `<div class="row"><p class="lead sp">${ti?`Tahun ${repYear}: ${pct(ti-to+tsv,ti)}% pemasukan disisihkan`:`Laporan tahun ${repYear}`}</p><select id="ry" aria-label="Tahun" style="width:auto">${years.map(y=>`<option ${y===repYear?'selected':''}>${y}</option>`).join('')}</select><button class="btn primary" data-act="xlsx">${I('download','sm')}Ekspor Excel</button><button class="btn ghost" data-act="wa">WhatsApp</button><button class="btn ghost" data-act="copyYear">Salin tabel</button></div>
   <div class="stats"><div class="stat"><small>Total pemasukan</small><b class="pos">${esc(rp(ti))}</b></div><div class="stat"><small>Total pengeluaran</small><b>${esc(rp(to))}</b></div><div class="stat"><small>Rata-rata pengeluaran / bulan</small><b>${esc(rp(to/n))}</b></div><div class="stat hl"><small>Saldo akhir ${repYear}</small><b>${esc(rp(totalBal(repYear+'-12-31')))}</b></div></div>
   <div class="card"><h3>Pemasukan vs pengeluaran per bulan</h3><div class="fig" data-chart="year" style="min-height:300px"></div>${legend}</div>
   <div class="card sect"><h3>Rincian bulanan</h3><div class="scroll"><table><thead><tr><th>Bulan</th><th class="num">Pemasukan</th><th class="num">Pengeluaran</th><th class="num">Selisih</th><th class="num">Disisihkan</th><th class="num">Saldo akhir</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(MONL[+r.m.slice(5)-1])}</td><td class="num">${esc(rp(r.in))}</td><td class="num">${esc(rp(r.out))}</td><td class="num ${r.net<0?'neg':''}">${esc(rp(r.net))}</td><td class="num">${r.in?pct(r.net+r.save,r.in)+'%':'—'}</td><td class="num">${esc(rp(totalBal(r.m+'-'+pad(daysIn(r.m)))))}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td class="num">${esc(rp(ti))}</td><td class="num">${esc(rp(to))}</td><td class="num">${esc(rp(ti-to))}</td><td class="num">${ti?pct(ti-to+tsv,ti)+'%':'—'}</td><td></td></tr></tfoot></table></div></div>
@@ -898,7 +898,7 @@ function xlPeriod(k){
   const f=repYear+'-01-01',to=repYear+'-12-31';
   return{unit:'Bulan',from:f,to,label:'Tahun '+repYear,file:'tahun-'+repYear,b:MONL.map((n,i)=>{const m=repYear+'-'+pad(i+1);return{label:n,from:m+'-01',to:m+'-'+pad(daysIn(m))}})};
 }
-async function exportXlsx(k){
+async function exportXlsx(k,share){
   const p=xlPeriod(k);toast('Menyiapkan file Excel…');
   try{await loadXL()}catch(e){toast('Butuh internet sekali untuk memuat pustaka Excel');return}
   const wb=new ExcelJS.Workbook();wb.creator='Kas Rumah';wb.created=new Date();
@@ -966,8 +966,25 @@ async function exportXlsx(k){
   else ws.getCell('A5').value='Belum ada transaksi pada periode ini.';
   wb.worksheets.forEach(w=>{w.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9}});
   wb.views=[{activeTab:0}];
-  try{const buf=await wb.xlsx.writeBuffer();downloadFile('kas-rumah-'+p.file+'.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')?toast('File Excel diunduh'):toast('Perangkat ini menolak unduhan file')}
+  try{const buf=await wb.xlsx.writeBuffer(),mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',fn='kas-rumah-'+p.file+'.xlsx';
+    if(share){const f=new File([buf],fn,{type:mime});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){confirmBox('File Excel “'+p.label+'” siap. Ketuk Bagikan lalu pilih WhatsApp.',()=>{navigator.share({files:[f],title:'Laporan Kas Rumah',text:'Laporan Kas Rumah · '+p.label}).catch(e=>{if(e&&e.name!=='AbortError')toast('Gagal membagikan file')})},'Bagikan');return}
+      toast('Perangkat ini belum mendukung berbagi file; file diunduh')}
+    downloadFile(fn,buf,mime)?toast('File Excel diunduh'):toast('Perangkat ini menolak unduhan file')}
   catch(e){toast('Gagal membuat file Excel')}
+}
+
+/* ---------- bagikan ringkasan ke WhatsApp ---------- */
+function shareWA(k){
+  const p=xlPeriod(k),L=S.tx.filter(t=>t.date>=p.from&&t.date<=p.to);
+  const i=L.filter(t=>t.type==='in').reduce((a,t)=>a+t.amount,0),o=L.filter(t=>t.type==='out').reduce((a,t)=>a+t.amount,0);
+  const top=byCat(L).slice(0,3).map(([c,v],n)=>(n+1)+'. '+catName(c)+' — '+rp(v)+(o?' ('+Math.round(v/o*100)+'%)':''));
+  const txt=['*Laporan Kas Rumah*',p.label,'',
+    'Pemasukan: '+rp(i),'Pengeluaran: '+rp(o),'Selisih: '+rp(i-o),
+    ...(top.length?['','*Pengeluaran terbesar*',...top]:['','Belum ada transaksi pada periode ini.']),
+    '','Total saldo saat ini: '+rp(totalBal())].join('\n');
+  const w=window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank','noopener');
+  if(!w)location.href='https://wa.me/?text='+encodeURIComponent(txt);
 }
 
 /* ---------- hapus akun & semua data ---------- */
@@ -1029,7 +1046,8 @@ function moreSheet(){
 const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const ACT={
   delAcct:()=>auth&&auth.currentUser&&deleteAccountDialog(),
-  xlsx:()=>openForm({title:'Ekspor ke Excel',data:{per:'month'},fields:[{k:'per',type:'select',label:'Periode laporan',options:()=>[['week','Minggu ini'],['lastweek','Minggu lalu'],['month','Bulan '+mLabel(cur)],['year','Tahun '+repYear]]}],saveLabel:'Unduh Excel',onSave:v=>{setTimeout(()=>exportXlsx(v.per),50)}}),
+  xlsx:()=>openForm({title:'Ekspor ke Excel',data:{per:'month',mode:'dl'},fields:[{k:'per',type:'select',label:'Periode laporan',options:()=>[['week','Minggu ini'],['lastweek','Minggu lalu'],['month','Bulan '+mLabel(cur)],['year','Tahun '+repYear]]}].concat(navigator.canShare?[{k:'mode',type:'select',label:'Tujuan',options:()=>[['dl','Unduh ke perangkat'],['share','Bagikan (WhatsApp, dll.)']]}]:[]),saveLabel:'Lanjut',onSave:v=>{setTimeout(()=>exportXlsx(v.per,v.mode==='share'),50)}}),
+  wa:()=>openForm({title:'Kirim ringkasan ke WhatsApp',data:{per:'month'},fields:[{k:'per',type:'select',label:'Periode',options:()=>[['week','Minggu ini'],['lastweek','Minggu lalu'],['month','Bulan '+mLabel(cur)],['year','Tahun '+repYear]]}],saveLabel:'Buka WhatsApp',onSave:v=>shareWA(v.per)}),
   quick:t=>txForm(null,{type:t}),more:()=>moreSheet(),go:r=>{closeModal();location.hash=r},theme:()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'),onbOff:()=>{try{localStorage.setItem(ONB,'1')}catch(e){}render()},
   acct:()=>auth&&acctDialog(),
   invite:()=>openForm({title:'Undang ke buku kas',data:{email:''},fields:[{k:'email',type:'email',label:'Email pasangan / anggota',req:1,hint:'Harus email yang dipakai untuk masuk (Gmail atau lainnya).'}],saveLabel:'Undang',onSave:v=>{doInvite(v.email)}}),
