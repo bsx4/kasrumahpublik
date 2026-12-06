@@ -1,1 +1,9 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "app.workers.kasrumah",
+    "sha256_cert_fingerprints": ["2B:6D:CA:1A:3C:98:CE:0B:C5:C9:9B:72:29:67:3D:F5:F3:B2:F4:30:2F:A4:C8:A9:C1:11:BB:1A:3D:A8:15:F7"]
+  }
+}]
 
