@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Hanya pengguna yang emailnya sudah terverifikasi.
+    function login() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Apakah pengguna ini anggota buku kas tertentu?
+    function anggota(bookId) {
+      return login()
+        && request.auth.uid in get(/databases/$(database)/documents/books/$(bookId)).data.members;
+    }
+
+    match /books/{bookId} {
+
+      // Siapa pun yang sudah masuk boleh membuat buku kas BARU miliknya sendiri.
+      allow create: if login()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid];
+
+      // Dibaca oleh anggota, atau oleh orang yang diundang (untuk melihat undangan).
+      allow read: if login()
+        && (request.auth.uid in resource.data.members
+            || request.auth.token.email in resource.data.invited);
+
+      allow update: if login() && (
+        // (a) Anggota: ubah isi/nama/undangan. Hanya pemilik yang boleh
+        //     mengubah daftar anggota; anggota biasa hanya boleh keluar sendiri.
+        ( request.auth.uid in resource.data.members
+          && request.resource.data.owner == resource.data.owner
+          && ( request.auth.uid == resource.data.owner
+               || request.resource.data.members == resource.data.members
+               || request.resource.data.members == resource.data.members.removeAll([request.auth.uid]) ) )
+        ||
+        // (b) Orang yang diundang: hanya boleh menambahkan DIRINYA sendiri sebagai anggota.
+        ( request.auth.token.email in resource.data.invited
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members','invited','emails'])
+          && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+          && !(request.auth.token.email in request.resource.data.invited) )
+      );
+
+      allow delete: if login() && request.auth.uid == resource.data.owner;
+
+      // Transaksi: hanya anggota buku kas tersebut.
+      match /tx/{txId} {
+        allow read, write: if anggota(bookId);
+      }
+    }
+  }
+}
