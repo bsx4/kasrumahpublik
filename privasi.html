@@ -25,7 +25,7 @@ a{color:var(--brand)}small,.mute{color:var(--mute)}footer{text-align:center;colo
 <p class="note">Ringkasnya: catatan keuangan Anda hanya milik Anda. Kami tidak menjual data, tidak memasang iklan, dan tidak melacak Anda dengan alat analitik.</p>
 
 <h2>1. Siapa kami</h2>
-<p>Kas Rumah adalah aplikasi pencatat keuangan rumah tangga yang dikelola oleh <b>ISI-NAMA-PENGELOLA</b>. Pertanyaan soal privasi bisa dikirim ke <b>ISI-EMAIL-KONTAK</b>.</p>
+<p>Kas Rumah adalah aplikasi pencatat keuangan rumah tangga yang dikelola oleh <b>BAYU SUHENDRA</b>. Pertanyaan soal privasi bisa dikirim ke <b>kotak pesan dibawah</b>.</p>
 
 <h2>2. Data yang kami simpan</h2>
 <ul>
@@ -66,7 +66,7 @@ a{color:var(--brand)}small,.mute{color:var(--mute)}footer{text-align:center;colo
 <ul>
 <li><b>Mengunduh data:</b> gunakan Unduh cadangan di Pengaturan, atau Ekspor Excel di Laporan.</li>
 <li><b>Menghapus catatan:</b> gunakan Kosongkan semua data di Pengaturan.</li>
-<li><b>Menghapus akun dan seluruh data di server:</b> buka Pengaturan lalu ketuk <b>Hapus akun &amp; semua data</b>. Akun, buku kas milik Anda, dan seluruh transaksinya dihapus permanen saat itu juga. Jika buku itu dibagikan, anggota lain ikut kehilangan akses. Bila kesulitan, kirim permintaan ke <b>ISI-EMAIL-KONTAK</b>.</li>
+<li><b>Menghapus akun dan seluruh data di server:</b> buka Pengaturan lalu ketuk <b>Hapus akun &amp; semua data</b>. Akun, buku kas milik Anda, dan seluruh transaksinya dihapus permanen saat itu juga. Jika buku itu dibagikan, anggota lain ikut kehilangan akses. Bila kesulitan, kirim permintaan ke <b>kotak pesan dibawah</b>.</li>
 <li><b>Keluar:</b> saat Anda keluar dari akun, data lokal di perangkat itu ikut dihapus.</li>
 </ul>
 
@@ -79,6 +79,53 @@ a{color:var(--brand)}small,.mute{color:var(--mute)}footer{text-align:center;colo
 <h2>10. Perubahan kebijakan</h2>
 <p>Jika kebijakan ini berubah, tanggal di bagian atas halaman akan diperbarui. Perubahan penting akan diumumkan di aplikasi.</p>
 
+<h2>11. Hubungi kami</h2>
+<p>Pertanyaan soal privasi atau permintaan hapus data? Kirim pesan lewat formulir ini.</p>
+
+<style>
+.kform{width:100%;border-collapse:collapse;margin:0 0 10px}
+.kform th,.kform td{text-align:left;padding:8px 0;vertical-align:top}
+.kform th{width:30%;padding-right:10px;color:var(--mute);font-weight:600;font-size:15px}
+.kform input,.kform textarea{width:100%;font:inherit;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.kform input:focus,.kform textarea:focus{outline:3px solid var(--brand);outline-offset:1px}
+#kb{min-height:46px;padding:0 24px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+#kb:disabled{opacity:.6}
+#kr{margin:10px 0 0;font-size:15px}
+</style>
+
+<form id="kf">
+  <input type="hidden" name="access_key" value="bf8156f5-2040-4e61-8240-d74ff2817bcb">
+  <input type="hidden" name="subject" value="Pesan dari halaman privasi Kas Rumah">
+  <input type="hidden" name="from_name" value="Kas Rumah">
+  <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" style="display:none">
+  <table class="kform">
+    <tr><th><label for="kn">Nama</label></th><td><input id="kn" name="name" required autocomplete="name"></td></tr>
+    <tr><th><label for="ke">Email</label></th><td><input id="ke" name="email" type="email" required autocomplete="email"></td></tr>
+    <tr><th><label for="kp">Isi pesan</label></th><td><textarea id="kp" name="message" rows="5" required></textarea></td></tr>
+  </table>
+  <button type="submit" id="kb">Kirim pesan</button>
+  <p id="kr" role="status"></p>
+</form>
+
+<script>
+document.getElementById('kf').addEventListener('submit',async function(e){
+  e.preventDefault();
+  var f=e.target,b=document.getElementById('kb'),r=document.getElementById('kr');
+  b.disabled=true;b.textContent='Mengirim…';r.textContent='';
+  try{
+    var res=await fetch('https://api.web3forms.com/submit',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(Object.fromEntries(new FormData(f)))
+    });
+    var j=await res.json();
+    if(j.success){r.textContent='Terima kasih, pesan Anda sudah terkirim.';f.reset();}
+    else{r.textContent='Gagal mengirim. Coba lagi sebentar.';}
+  }catch(err){r.textContent='Tidak ada koneksi internet. Coba lagi.';}
+  b.disabled=false;b.textContent='Kirim pesan';
+});
+</script>
+  
 </div></div></main>
 <footer>Kas Rumah · Kebijakan Privasi</footer>
 </body>
