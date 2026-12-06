@@ -968,7 +968,7 @@ async function exportXlsx(k,share){
   wb.views=[{activeTab:0}];
   try{const buf=await wb.xlsx.writeBuffer(),mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',fn='kas-rumah-'+p.file+'.xlsx';
     if(share){const f=new File([buf],fn,{type:mime});
-      if(navigator.canShare&&navigator.canShare({files:[f]})){confirmBox('File Excel “'+p.label+'” siap. Ketuk Bagikan lalu pilih WhatsApp.',()=>{navigator.share({files:[f],title:'Laporan Kas Rumah',text:'Laporan Kas Rumah · '+p.label}).catch(e=>{if(e&&e.name!=='AbortError')toast('Gagal membagikan file')})},'Bagikan');return}
+      if(navigator.canShare&&navigator.canShare({files:[f]})){confirmBox('File Excel “'+p.label+'” siap. Ketuk Bagikan lalu pilih WhatsApp.',()=>{navigator.share({files:[f]}).catch(e=>{if(e&&e.name==='AbortError')return;downloadFile(fn,buf,mime);toast('Gagal membagikan ('+((e&&e.name)||'?')+'). File diunduh; kirim manual dari folder Unduhan.')})},'Bagikan');return}
       toast('Perangkat ini belum mendukung berbagi file; file diunduh')}
     downloadFile(fn,buf,mime)?toast('File Excel diunduh'):toast('Perangkat ini menolak unduhan file')}
   catch(e){toast('Gagal membuat file Excel')}
