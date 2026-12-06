@@ -191,6 +191,7 @@ details.more[open]>summary .ic{transform:rotate(180deg)}
 .sp-logo{width:84px;height:84px;border-radius:26px;background:rgba(255,255,255,.16);display:grid;place-items:center;margin-bottom:10px;box-shadow:0 0 0 10px rgba(255,255,255,.07)}.sp-logo .ic{width:42px;height:42px;stroke-width:1.8}
 .sp-in b{font:800 30px "Plus Jakarta Sans",sans-serif;letter-spacing:-.02em}.sp-in small{font-size:14px;opacity:.85}
 @keyframes sIn{from{opacity:0;transform:translateY(12px) scale(.96)}}@keyframes sOut{to{opacity:0;visibility:hidden}}
+.btn.danger-solid{background:var(--warn);border-color:var(--warn);color:#fff}.btn.danger-solid:disabled{opacity:.45;cursor:not-allowed}
 .ib.big{width:64px;height:64px;border-radius:20px}.ib.big .ic{width:28px;height:28px}.gtop .t{flex:1;display:flex;flex-direction:column;gap:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -518,12 +519,12 @@ function signOutClean(){
 }
 function acctDialog(){
   const u=auth.currentUser,box=$('#modal');
-  if(u){box.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="at"><h2 id="at">Akun</h2><p>Masuk sebagai <b>${esc(u.email)}</b>${u.emailVerified?'':' — <span class="neg">belum diverifikasi</span>'}.</p>${u.emailVerified?'<p class="mute sm">Undang pasangan atau kelola anggota di <a href="#pengaturan" id="agoset">Pengaturan</a>.</p>':'<div class="row"><button class="btn" id="aver">Saya sudah verifikasi</button><button class="btn ghost" id="asend">Kirim ulang email</button></div>'}<p class="err" id="aerr"></p><div class="mbtn"><button class="btn ghost danger" id="aout">Keluar</button><span class="sp"></span><button class="btn primary" id="acl">Tutup</button></div></div>`;
+  if(u){box.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="at"><h2 id="at">Akun</h2><p>Masuk sebagai <b>${esc(u.email)}</b>${u.emailVerified?'':' — <span class="neg">belum diverifikasi</span>'}.</p>${u.emailVerified?'<p class="mute sm">Undang pasangan atau kelola anggota di <a href="#pengaturan" id="agoset">Pengaturan</a>.</p>':'<div class="row"><button class="btn" id="aver">Saya sudah verifikasi</button><button class="btn ghost" id="asend">Kirim ulang email</button></div>'}<p class="err" id="aerr"></p><div class="mbtn"><button class="btn ghost danger" id="aout">Keluar</button><button class="btn ghost danger" data-act="delAcct">Hapus akun</button><span class="sp"></span><button class="btn primary" id="acl">Tutup</button></div></div>`;
     box.hidden=false;$('#acl').onclick=closeModal;$('#aout').onclick=signOutClean;
     const g=$('#agoset');if(g)g.onclick=closeModal;
     if(!u.emailVerified){$('#aver').onclick=async()=>{await u.reload();await u.getIdToken(true);if(auth.currentUser.emailVerified){closeModal();handleUser(auth.currentUser)}else $('#aerr').textContent='Email belum terverifikasi. Buka tautan di email dari Firebase dulu.'};$('#asend').onclick=()=>u.sendEmailVerification().then(()=>toast('Email verifikasi dikirim')).catch(e=>$('#aerr').textContent=authMsg(e))}
     return}
-  box.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="at"><form id="af" novalidate><h2 id="at">Masuk atau daftar</h2><p class="mute sm">Setiap pengguna punya buku kas pribadi. Pasangan bisa diundang setelah masuk.</p>
+  box.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="at"><form id="af" novalidate><h2 id="at">Masuk atau daftar</h2><p class="mute sm">Setiap pengguna punya buku kas pribadi. Pasangan bisa diundang setelah masuk. Dengan masuk, Anda menyetujui <a href="privasi.html" target="_blank" rel="noopener">Kebijakan Privasi</a>.</p>
    <div class="fld"><label for="ae">Email</label><input id="ae" type="email" autocomplete="email" required></div>
    <div class="fld"><label for="ap">Kata sandi</label><input id="ap" type="password" autocomplete="current-password" minlength="6"></div>
    <p class="err" id="aerr"></p>
@@ -851,7 +852,9 @@ function vPengaturan(){
   <div class="card sect"><div class="cardhd"><h2 class="sp">Cadangan &amp; pemulihan</h2></div><p class="mute sm">Status penyimpanan: <b id="st2"></b>. Unduh file cadangan secara berkala (misal sebulan sekali) dan simpan di Google Drive atau email.</p>
    <div class="row"><button class="btn primary" data-act="dlBackup">${I('download','sm')}Unduh cadangan</button><button class="btn" data-act="copyBackup">Salin sebagai teks</button><label class="btn ghost" for="fileIn">Pulihkan dari file…</label><input id="fileIn" type="file" accept=".json,application/json" hidden></div>
    <div class="fld" style="margin-top:14px"><label for="restoreTxt">Atau tempel isi cadangan di sini</label><textarea id="restoreTxt" placeholder='{"v":1,"accounts":[...]}'></textarea></div><button class="btn ghost" data-act="restoreTxt">Pulihkan dari teks</button>
-   <div class="row" style="margin-top:22px;border-top:1px solid var(--line);padding-top:16px"><span class="sp mute sm">Menghapus semua transaksi, target, utang, tagihan, dan anggaran. Akun &amp; kategori tetap.</span><button class="btn ghost danger" data-act="resetAll">Kosongkan semua data</button></div></div>`;
+   <div class="row" style="margin-top:22px;border-top:1px solid var(--line);padding-top:16px"><span class="sp mute sm">Menghapus semua transaksi, target, utang, tagihan, dan anggaran. Akun &amp; kategori tetap.</span><button class="btn ghost danger" data-act="resetAll">Kosongkan semua data</button></div>
+   ${auth&&auth.currentUser?`<div class="row" style="margin-top:14px"><span class="sp mute sm">Menghapus akun Anda beserta buku kas dan seluruh datanya di server. Tidak bisa dibatalkan.</span><button class="btn ghost danger" data-act="delAcct">Hapus akun &amp; semua data</button></div>`:''}</div>
+  <p class="mute xs" style="text-align:center;margin:18px 0 0"><a href="privasi.html">Kebijakan Privasi</a> · Kas Rumah</p>`;
 }
 
 function vLaporan(){
@@ -965,6 +968,42 @@ async function exportXlsx(k){
   try{const buf=await wb.xlsx.writeBuffer();downloadFile('kas-rumah-'+p.file+'.xlsx',buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')?toast('File Excel diunduh'):toast('Perangkat ini menolak unduhan file')}
   catch(e){toast('Gagal membuat file Excel')}
 }
+
+/* ---------- hapus akun & semua data ---------- */
+function deleteAccountDialog(){
+  const u=auth.currentUser,box=$('#modal'),pw=(u.providerData||[]).some(p=>p.providerId==='password');
+  const mine=books.filter(b=>b.owner===uid),shared=mine.filter(b=>b.members.length>1);
+  box.innerHTML=`<div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="dt"><div class="sh-head"><h2 id="dt">Hapus akun &amp; semua data</h2><button type="button" class="icon-btn" id="mx" aria-label="Tutup">${I('x')}</button></div>
+  <p>Tindakan ini <b>permanen</b> dan tidak bisa dibatalkan:</p>
+  <ul class="sm"><li>Akun <b>${esc(u.email||'')}</b> dihapus.</li><li>${mine.length?`${mine.length} buku kas milik Anda beserta seluruh transaksinya dihapus dari server.`:'Tidak ada buku kas milik Anda di server.'}</li>${shared.length?`<li class="neg"><b>${shared.length} buku kas Anda dibagikan ke orang lain. Mereka juga kehilangan akses dan datanya.</b></li>`:''}<li>Keanggotaan Anda di buku kas milik orang lain dicabut.</li><li>Data di perangkat ini dihapus.</li></ul>
+  <p class="mute sm">Unduh cadangan atau ekspor Excel dulu bila masih perlu.</p>
+  <div class="fld"><label for="dc">Ketik HAPUS untuk melanjutkan</label><input id="dc" autocomplete="off" autocapitalize="characters"></div>
+  ${pw?'<div class="fld"><label for="dp">Kata sandi Anda</label><input id="dp" type="password" autocomplete="current-password"></div>':'<p class="mute sm">Anda akan diminta memilih akun Google sekali lagi sebagai konfirmasi.</p>'}
+  <p class="err" id="derr" role="alert"></p>
+  <div class="mbtn"><button type="button" class="btn ghost" id="dcn">Batal</button><span class="sp"></span><button type="button" class="btn primary danger-solid" id="dgo" disabled>Hapus permanen</button></div></div>`;
+  box.hidden=false;
+  const go=$('#dgo'),err=m=>{$('#derr').textContent=m},reset=()=>{go.disabled=false;go.textContent='Hapus permanen'};
+  $('#mx').onclick=$('#dcn').onclick=closeModal;
+  $('#dc').addEventListener('input',e=>{go.disabled=e.target.value.trim().toUpperCase()!=='HAPUS'});
+  go.onclick=async()=>{
+    go.disabled=true;go.textContent='Menghapus…';err('');
+    try{
+      if(pw){if(!$('#dp').value){reset();err('Isi kata sandi Anda.');return}await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('#dp').value))}
+      else await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+    }catch(e){reset();err(e&&e.code==='auth/popup-blocked'?'Jendela konfirmasi diblokir browser. Izinkan pop-up lalu coba lagi.':authMsg(e));return}
+    try{
+      stopSync();await loadBooks();
+      const wipe=async refs=>{for(let i=0;i<refs.length;i+=400){const w=fs.batch();refs.slice(i,i+400).forEach(r=>w.delete(r));await w.commit()}};
+      for(const b of books.filter(x=>x.owner===uid)){const q=await fs.collection('books/'+b.id+'/tx').get();await wipe(q.docs.map(d=>d.ref));await fs.doc('books/'+b.id).delete()}
+      for(const b of books.filter(x=>x.owner!==uid))await fs.doc('books/'+b.id).update({members:FV().arrayRemove(uid),['emails.'+uid]:FV().delete()});
+      await u.delete();
+    }catch(e){reset();err('Gagal menghapus ('+(e&&e.code||e)+'). Periksa koneksi lalu coba lagi.');handleUser(auth.currentUser);return}
+    try{[LS,LSU,LSB,LS+'.bk'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+    try{await fs.terminate();await fs.clearPersistence()}catch(e){}
+    location.reload();
+  };
+  setTimeout(()=>$('#dc').focus(),50);
+}
 /* ---------- render & aksi ---------- */
 const VIEWS={ringkasan:vRingkasan,transaksi:vTransaksi,anggaran:vAnggaran,tabungan:vTabungan,utang:vUtang,tagihan:vTagihan,laporan:vLaporan,pengaturan:vPengaturan};
 const BIND={transaksi:bindTx,anggaran:bindBud,pengaturan:bindSet,laporan:()=>$('#ry').addEventListener('change',e=>{repYear=+e.target.value;render()})};
@@ -988,6 +1027,7 @@ function moreSheet(){
 }
 const find=(arr,id)=>S[arr].find(x=>x.id===id);
 const ACT={
+  delAcct:()=>auth&&auth.currentUser&&deleteAccountDialog(),
   xlsx:()=>openForm({title:'Ekspor ke Excel',data:{per:'month'},fields:[{k:'per',type:'select',label:'Periode laporan',options:()=>[['week','Minggu ini'],['lastweek','Minggu lalu'],['month','Bulan '+mLabel(cur)],['year','Tahun '+repYear]]}],saveLabel:'Unduh Excel',onSave:v=>{setTimeout(()=>exportXlsx(v.per),50)}}),
   quick:t=>txForm(null,{type:t}),more:()=>moreSheet(),go:r=>{closeModal();location.hash=r},theme:()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark'),onbOff:()=>{try{localStorage.setItem(ONB,'1')}catch(e){}render()},
   acct:()=>auth&&acctDialog(),

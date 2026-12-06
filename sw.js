@@ -1,5 +1,5 @@
-const C='kasrumah-v6';
-const CORE=['./','index.html','firebase-config.js','manifest.json','icon-192.png','icon-512.png',
+const C='kasrumah-v8';
+const CORE=['./','index.html','firebase-config.js','manifest.json','privasi.html','icon-192.png','icon-512.png',
  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
